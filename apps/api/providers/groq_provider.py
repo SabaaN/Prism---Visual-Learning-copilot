@@ -1,4 +1,5 @@
 import base64, os, re, time
+from typing import Optional
 from openai import OpenAI, RateLimitError
 from .base import VisionProvider
 
@@ -10,10 +11,11 @@ class GroqProvider(VisionProvider):
         self.model = os.environ["GROQ_VISION_MODEL"]
         self.max_tokens = int(os.getenv("GROQ_MAX_TOKENS", "600"))
 
-    def complete(self, prompt, image_bytes, mime="image/jpeg"):
+    def complete(self, prompt: str, image_bytes: bytes, mime: str = "image/jpeg",
+                 max_tokens: Optional[int] = None) -> str:
         b64 = base64.b64encode(image_bytes).decode()
         kwargs = dict(
-            model=self.model, temperature=0, max_tokens=self.max_tokens,
+            model=self.model, temperature=0, max_tokens=max_tokens or self.max_tokens,
             messages=[{"role": "user", "content": [
                 {"type": "text", "text": prompt},
                 {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
