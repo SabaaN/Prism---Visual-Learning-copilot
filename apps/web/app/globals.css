@@ -120,3 +120,8 @@
   html { scroll-behavior: auto; }
   *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* the live dot next to the clock in the header */
+.blink-dot { animation: blink-dot 1.4s ease-in-out infinite; }
+@keyframes blink-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .blink-dot { animation: none; } }

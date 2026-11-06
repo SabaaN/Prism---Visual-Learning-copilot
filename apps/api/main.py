@@ -4,8 +4,9 @@ load_dotenv()
 import hashlib
 import os
 from typing import Literal
+import json
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile, Form
 from fastapi.middleware.cors import CORSMiddleware
 from openai import RateLimitError
 from pydantic import BaseModel, Field
@@ -13,16 +14,21 @@ from pydantic import BaseModel, Field
 from agents.accessibility import make_accessible
 from agents.pipeline import analyze
 from agents.router import route
+from agents import chat as chat_agent
 from agents.study import adapt, make_study
 from providers import get_provider
 from tools import cache, store
 from tools.physics import expected
 from tools.preprocess import preprocess
+from ratelimit import limit_uploads
 from tools.scene_utils import normalize
 
+
 app = FastAPI(title="Prism API")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000"],
-                   allow_methods=["*"], allow_headers=["*"])
+
+ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
+app.middleware("http")(limit_uploads)
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["*"], allow_headers=["*"])
 
 ALLOWED = {"image/jpeg", "image/png", "image/webp"}
 MAX_BYTES = 8 * 1024 * 1024
@@ -112,6 +118,26 @@ async def study_endpoint(file: UploadFile = File(...), student_id: str = Query(.
     added = store.add_cards(student_id, pack["flashcards"])
     return {**adapt(pack, weak), "weak_topics": weak, "deck_added": added, "provider": name, "cached": cached}
 
+@app.post("/chat")
+async def chat_endpoint(student_id: str = Query(..., pattern=store.SID_PATTERN),
+                        message: str = Form(..., max_length=2000),
+                        history: str = Form("[]"),
+                        file: UploadFile | None = File(None)):
+    img = await load_image(file) if file is not None else None
+    try:
+        hist = json.loads(history)
+        hist = hist if isinstance(hist, list) else []
+    except ValueError:
+        hist = []
+    hist = [h for h in hist if isinstance(h, dict)][-6:]
+    provider = get_provider()
+    try:
+        items = chat_agent.gather(img, provider_name(), student_id, cache=cache, store=store, analyze=analyze,
+                                  provider=provider, normalize=normalize, expected_fn=expected)
+        return chat_agent.ask(message, hist, items, provider)
+    except RateLimitError:
+        raise HTTPException(429, RATE_MSG)
+
 
 class ReviewReq(BaseModel):
     student_id: str = Field(pattern=store.SID_PATTERN)
@@ -149,6 +175,9 @@ def memory_event(req: EventReq):
 def memory(student_id: str = Query(..., pattern=store.SID_PATTERN)):
     return {"rows": store.memory_rows(student_id), "weak": store.weak_topics(student_id, 3)}
 
+@app.get("/progress")
+def progress(student_id: str = Query(..., pattern=store.SID_PATTERN)):
+    return store.progress(student_id)
 
 @app.delete("/student")
 def delete_student(student_id: str = Query(..., pattern=store.SID_PATTERN)):
@@ -158,7 +187,7 @@ def delete_student(student_id: str = Query(..., pattern=store.SID_PATTERN)):
 
 # ---------------- simulation verifier ----------------
 class VerifyReq(BaseModel):
-    template: Literal["block_on_incline", "pendulum", "projectile"]
+    template: Literal["block_on_incline", "pendulum", "projectile", "spring_mass", "atwood"]
     params: dict[str, float]
     simulated: float
 

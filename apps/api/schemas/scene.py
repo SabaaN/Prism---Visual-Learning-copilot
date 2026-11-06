@@ -14,7 +14,7 @@ class Scene(BaseModel):
     diagram_type: str = "other"
     summary: str = ""
     domain: Literal["mechanics", "other"] = "other"
-    template: Literal["block_on_incline", "pendulum", "projectile", "unknown"] = "unknown"
+    template: Literal["block_on_incline", "pendulum", "projectile", "spring_mass", "atwood", "unknown"] = "unknown"
     objects: list[SceneObject] = Field(default_factory=list)
     labels: list[str] = Field(default_factory=list)
     confidence: float = Field(default=0.3, ge=0, le=1)   # honest default if the reply was cut off

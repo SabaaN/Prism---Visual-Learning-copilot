@@ -87,11 +87,11 @@ export default function StudyPanel({ file, onMemoryChange }: { file: File | null
                 className="rounded bg-sky-700 px-4 py-2 text-white disabled:opacity-50">
           {loading ? "Working…" : pack ? "Regenerate" : "Generate study pack"}
         </button>
-        {weak.length > 0 && (
+        {/* {weak.length > 0 && (
           <span className="rounded bg-amber-100 px-2 py-1 text-sm text-amber-900">
             Focusing on your weak topics: {weak.join(", ")}
           </span>
-        )}
+        )} */}
       </div>
       {loading && <p role="status">Reading the page and building your pack…</p>}
       {error && <p role="alert" className="text-red-600">{error}</p>}

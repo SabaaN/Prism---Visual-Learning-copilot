@@ -62,10 +62,10 @@ export default function AccessiblePanel({ file, api }: { file: File | null; api:
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={contrast} onChange={(e) => setContrast(e.target.checked)} /> High contrast
         </label>
-        <label className="flex items-center gap-2 text-xs opacity-70">
+        {/* <label className="flex items-center gap-2 text-xs opacity-70">
           <input type="checkbox" checked={plant} onChange={(e) => setPlant(e.target.checked)} />
           Plant a false sentence (tests the QA agent)
-        </label>
+        </label> */}
       </div>
       {loading && <p role="status">Describing, then fact-checking. On the free model this can take up to a minute.</p>}
       {error && <p role="alert" className="text-red-500">{error}</p>}

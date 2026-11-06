@@ -2,7 +2,7 @@ import hashlib, json
 from pathlib import Path
 
 CACHE_DIR = Path(".cache")
-PROMPT_VERSION = "v4"   # bump when you change a prompt
+PROMPT_VERSION = "v6"   # bump when you change a prompt
 
 
 def key(image_bytes: bytes, provider: str, kind: str = "scene") -> str:

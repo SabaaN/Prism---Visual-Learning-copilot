@@ -5,40 +5,44 @@ import { Menu, X } from "lucide-react";
 import { API } from "@/lib/api";
 import { TABS, type Tab } from "@/lib/tabs";
 
-type Backend = "checking" | "offline" | string;
+type Backend = "checking" | "offline" | "online";
 
+// local time with a blinking dot; the dot turns red and stops blinking if the backend cannot be reached
 function StatusPill() {
   const [backend, setBackend] = useState<Backend>("checking");
+  const [time, setTime] = useState("");
 
   useEffect(() => {
     let alive = true;
     const check = () =>
       fetch(`${API}/health`)
         .then((r) => r.json())
-        .then((j) => alive && setBackend(String(j.provider ?? "online")))
+        .then(() => alive && setBackend("online"))
         .catch(() => alive && setBackend("offline"));
     check();
     const id = window.setInterval(check, 20000);
     return () => { alive = false; window.clearInterval(id); };
   }, []);
 
-  const offline = backend === "offline";
-  const label =
-    backend === "checking" ? "Connecting…"
-    : offline ? "Backend offline"
-    : backend === "groq" ? "Groq · development"
-    : backend === "claude" ? "Claude connected"
-    : `${backend} connected`;
+  useEffect(() => {                      // set after mount so the server and browser never disagree about the time
+    const tick = () => setTime(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+    tick();
+    const id = window.setInterval(tick, 10000);
+    return () => window.clearInterval(id);
+  }, []);
 
+  const offline = backend === "offline";
   return (
     <span
       role="status"
-      title={offline ? "Start the API: uvicorn main:app --reload (in apps\\api)" : "Model provider used for new images"}
-      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${
+      title={offline ? "Backend offline. Start the API: uvicorn main:app --reload (in apps\\api)" : "Your local time"}
+      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium tabular-nums ${
         offline ? "border-rose-300 bg-rose-50 text-rose-800" : "border-sage-300 bg-sage-50 text-sage-800"}`}
     >
-      <span className={`h-2 w-2 rounded-full ${offline ? "bg-rose-500" : backend === "checking" ? "bg-slate-400" : "bg-sage-500"}`} />
-      {label}
+      <span aria-hidden="true"
+            className={`h-2 w-2 rounded-full ${offline ? "bg-rose-500" : backend === "checking" ? "bg-slate-400" : "blink-dot bg-sage-500"}`} />
+      <span className="min-w-[3.2rem] text-center">{time || "--:--"}</span>
+      {offline && <span>Backend offline</span>}
     </span>
   );
 }
@@ -97,7 +101,7 @@ function NavList({ tab, suggested, weak, onSelect }: {
         })}
       </nav>
 
-      <div className="border-t p-4">
+      {/* <div className="border-t p-4">
         <p className="text-xs font-semibold text-sage-800">Focusing on</p>
         {weak.length > 0 ? (
           <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -110,7 +114,7 @@ function NavList({ tab, suggested, weak, onSelect }: {
             Topics you find hard will show up here, and Prism will bring them back first.
           </p>
         )}
-      </div>
+      </div> */}
     </div>
   );
 }
@@ -179,7 +183,7 @@ export default function Shell({ tab, onTab, suggested, weak, children }: {
           <footer className="border-t bg-ivory-100/85 px-4 py-5 text-xs text-slate-600 sm:px-8 lg:px-12">
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
               <p><span className="font-display text-sm text-sage-900">Prism</span> · Visual Learning Copilot</p>
-              <p>Images are processed in memory and never stored. Answers are checked, but always confirm important values.</p>
+              <p>Sadaf Naveed · Shaheer Nadeem · Hamza Irfan</p>
             </div>
           </footer>
         </div>

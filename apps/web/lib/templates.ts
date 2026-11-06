@@ -1,12 +1,13 @@
 import { InclineParams, PendulumParams, ProjectileParams, Params,
          measureAcceleration, measurePeriod, measureRange } from "./physics";
+import { AtwoodParams, SpringParams, measureAtwoodAcceleration, measureSpringPeriod } from "./physics2";
 export type { Params };
 
 export type Field = { key: string; label: string; min: number; max: number; step: number };
 export type Template = {
   title: string; formula: string; fields: Field[]; metric: string; unit: string;
   measure: (p: Params) => number;
-  predict: { param: string; factor: number; question: string; why: string };
+  predict: { param: string; also?: string[]; label?: string; factor: number; question: string; why: string };
 };
 
 export const TEMPLATES: Record<string, Template> = {
@@ -51,5 +52,32 @@ export const TEMPLATES: Record<string, Template> = {
     predict: { param: "speed_mps", factor: 2,
       question: "If you double the launch speed, what happens to the range?",
       why: "Range grows with the square of speed: double the speed means double the horizontal speed and double the time in the air, so about 4× the range from the ground." },
+  },
+  spring_mass: {
+    title: "Spring and mass",
+    formula: "T = 2\\pi\\sqrt{m/k}",
+    fields: [
+      { key: "mass_kg", label: "Mass (kg)", min: 0.1, max: 10, step: 0.1 },
+      { key: "spring_k", label: "Spring constant k (N/m)", min: 5, max: 1000, step: 5 },
+      { key: "amplitude_m", label: "Amplitude (m)", min: 0.01, max: 1, step: 0.01 },
+    ],
+    metric: "period", unit: "s",
+    measure: (p) => measureSpringPeriod(p as SpringParams),
+    predict: { param: "amplitude_m", factor: 2,
+      question: "If you pull the mass back twice as far before letting go, what happens to the period?",
+      why: "The period does not depend on the amplitude. A bigger stretch gives a bigger restoring force, but the mass also has further to travel, and the two cancel in T = 2π√(m/k)." },
+  },
+  atwood: {
+    title: "Atwood machine",
+    formula: "a = \\frac{|m_1 - m_2|\\,g}{m_1 + m_2}",
+    fields: [
+      { key: "m1_kg", label: "Mass m₁ (kg)", min: 0.1, max: 50, step: 0.1 },
+      { key: "m2_kg", label: "Mass m₂ (kg)", min: 0.1, max: 50, step: 0.1 },
+    ],
+    metric: "acceleration", unit: "m/s²",
+    measure: (p) => measureAtwoodAcceleration(p as AtwoodParams),
+    predict: { param: "m1_kg", also: ["m2_kg"], label: "both masses", factor: 2,
+      question: "If you double both masses, what happens to the acceleration?",
+      why: "Only the ratio of the masses matters. In a = (m₁ − m₂)g / (m₁ + m₂), doubling both multiplies the top and the bottom by 2, so they cancel." },
   },
 };

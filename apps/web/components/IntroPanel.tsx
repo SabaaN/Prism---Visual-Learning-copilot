@@ -45,7 +45,7 @@ function PrismArt() {
 
 const WAYS: { id: Tab; title: string; body: string; icon: typeof Orbit; tone: string }[] = [
   { id: "simulation", title: "Simulate", icon: Orbit, tone: "bg-sage-200 text-sage-800",
-    body: "Photograph a pendulum, a ramp or a launch and watch it move. Drag the sliders, make a prediction, and see the result verified against the equation." },
+    body: "Photograph a pendulum, a ramp, a launch, a spring or a pulley and watch it move. Drag the sliders, make a prediction, and see the result verified against the equation." },
   { id: "study", title: "Revise", icon: Layers, tone: "bg-wine-100 text-wine-800",
     body: "A board photo or page of notes becomes clear notes, flashcards and a short quiz. Cards you miss come back sooner." },
   { id: "accessibility", title: "Listen", icon: Accessibility, tone: "bg-rose-100 text-rose-800",
@@ -71,7 +71,7 @@ export default function IntroPanel({ onUpload, onGo, reading, fileName }: Props)
       <section className="grid items-center gap-10 pt-2 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
         <div className="space-y-6">
           <h1 className="font-display text-4xl leading-[1.08] tracking-tight text-sage-900 sm:text-5xl xl:text-6xl">
-            Photograph a page. Learn it three ways.
+            Turn Concepts Into Clarity, Visualize Your Learning
           </h1>
           <p className="max-w-[52ch] text-lg leading-relaxed text-slate-700">
             Prism reads a diagram, a board or a page of notes from a photo. Then it lets you play with it, listen to it
@@ -134,7 +134,7 @@ export default function IntroPanel({ onUpload, onGo, reading, fileName }: Props)
           ))}
         </div>
         <p className="rounded-2xl bg-sage-100/80 p-5 leading-relaxed text-sage-900">
-          Simulations work today for a block on an incline, a pendulum and a projectile. Any other diagram still gets a
+          Simulations work today for a block on an incline, a pendulum, a projectile, a spring and mass, and an Atwood machine. Any other diagram still gets a
           fact-checked description and a study pack.
         </p>
       </section>

@@ -12,7 +12,7 @@ Keys, in this order:
   "diagram_type": short name, e.g. "free body diagram", "bar chart", "cell diagram", "handwritten notes", "whiteboard notes",
   "summary": ONE short sentence saying what the image shows,
   "domain": "mechanics" | "other",
-  "template": "block_on_incline" | "pendulum" | "projectile" | "unknown",
+  "template": "block_on_incline" | "pendulum" | "projectile" | "spring_mass" | "atwood" | "unknown",
   "objects": [{"id": str, "type": str, "params": {name: number}}],
   "labels": [at most 10 short strings: headings, symbols and values visible in the image],
   "confidence": number between 0 and 1,
@@ -23,6 +23,8 @@ Templates and their required params:
 - block_on_incline: objects "block" {mass_kg} and "incline" {angle_deg, friction_mu}
 - pendulum: objects "bob" {mass_kg} and "string" {length_m, start_angle_deg}
 - projectile: object "projectile" {speed_mps, angle_deg, height_m}
+- spring_mass: objects "block" {mass_kg} and "spring" {spring_k in N/m, amplitude_m = how far it is pulled from rest, in metres}
+- atwood: two masses hanging over one pulley, objects "mass1" {m1_kg} and "mass2" {m2_kg}
 
 Rules:
 - Be brief. NEVER transcribe a whole page: for text-heavy images list only the main headings in "labels".

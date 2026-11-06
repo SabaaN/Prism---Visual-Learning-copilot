@@ -5,6 +5,8 @@ import "katex/dist/katex.min.css";
 import InclineSim from "@/components/InclineSim";
 import PendulumSim from "@/components/PendulumSim";
 import ProjectileSim from "@/components/ProjectileSim";
+import SpringMassSim from "@/components/SpringMassSim";
+import AtwoodSim from "@/components/AtwoodSim";
 import TutorCard from "@/components/TutorCard";
 import AccessiblePanel from "@/components/AccessiblePanel";
 import StudyPanel from "@/components/StudyPanel";
@@ -13,9 +15,11 @@ import ParticleField from "@/components/ParticleField";
 import Shell from "@/components/Shell";
 import IntroPanel from "@/components/IntroPanel";
 import ChatPanel from "@/components/ChatPanel";
+import ProgressPanel from "@/components/ProgressPanel";
 import UploadCard from "@/components/UploadCard";
 import { TEMPLATES, Params } from "@/lib/templates";
 import { InclineParams, PendulumParams, ProjectileParams } from "@/lib/physics";
+import type { AtwoodParams, SpringParams } from "@/lib/physics2";
 import { API, getMemory, postEvent } from "@/lib/api";
 import type { Tab } from "@/lib/tabs";
 
@@ -48,6 +52,8 @@ function validate(f: File): string | null {
 function Sim({ template, params }: { template: string; params: Params }) {
   if (template === "pendulum") return <PendulumSim params={params as PendulumParams} />;
   if (template === "projectile") return <ProjectileSim params={params as ProjectileParams} />;
+  if (template === "spring_mass") return <SpringMassSim params={params as SpringParams} />;
+  if (template === "atwood") return <AtwoodSim params={params as AtwoodParams} />;
   return <InclineSim params={params as InclineParams} />;
 }
 
@@ -145,7 +151,16 @@ export default function Home() {
         {tab === "intro" && (
           <IntroPanel onUpload={pick} onGo={setTab} reading={status === "reading"} fileName={file?.name ?? null} />
         )}
-        {tab === "chat" && <ChatPanel />}
+        {tab === "chat" && <ChatPanel file={file} />}
+        {tab === "progress" && (
+          <div className="mx-auto w-full max-w-4xl space-y-6 rounded-3xl border border-slate-200/70 bg-ivory-50/70 p-5 sm:p-8">
+            <div className="space-y-2">
+              <h1 className="font-display text-3xl text-sage-900 sm:text-4xl">Progress</h1>
+              <p className="max-w-[60ch] leading-relaxed text-slate-700">See what you have reviewed, what you find hard, and how Prism has adapted to you.</p>
+            </div>
+            <ProgressPanel onGoStudy={() => setTab("study")} />
+          </div>
+        )}
 
         {/* The workspace stays mounted so generated packs and descriptions survive tab changes */}
         <div hidden={!inWorkspace} className="mx-auto w-full max-w-4xl space-y-6 rounded-3xl border border-slate-200/70 bg-ivory-50/70 p-5 sm:p-8">
@@ -168,7 +183,7 @@ export default function Home() {
                   <p className="text-sm text-slate-600">
                     Confidence reported by the model: {(data.scene.confidence * 100).toFixed(0)}% · {data.provider}{data.cached ? " (cached)" : ""}
                   </p>
-                  <TracePanel trace={data.trace} />
+                  {/* <TracePanel trace={data.trace} /> */}
                 </section>
               )}
 

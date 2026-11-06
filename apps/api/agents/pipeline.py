@@ -6,9 +6,9 @@ def _reread(img: bytes, provider, scene: dict, fields: list[str]) -> dict:
     t0 = time.perf_counter()
     prompt = (
         "Look at this physics diagram again. Return ONLY a JSON object with exactly these keys: "
-        f"{fields}. Give each value as a number in SI units (mass_kg in kg, angle_deg and "
-        "start_angle_deg in degrees, length_m and height_m in metres, speed_mps in m/s, "
-        "friction_mu dimensionless) ONLY if it is clearly written in the image. "
+        f"{fields}. Give each value as a number in SI units (mass_kg, m1_kg and m2_kg in kg, angle_deg and "
+        "start_angle_deg in degrees, length_m, height_m and amplitude_m in metres, speed_mps in m/s, "
+        "spring_k in N/m, friction_mu dimensionless) ONLY if it is clearly written in the image. "
         "If it is not shown, use null. Never guess."
     )
     step = {"step": "targeted re-read", "status": "ok"}
