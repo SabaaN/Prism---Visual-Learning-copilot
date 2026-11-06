@@ -1,26 +1,122 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------- Prism palette: ivory paper, sage green, burgundy and dusty pink ---------- */
+@theme {
+  --color-ivory-50: #fdfbf5;
+  --color-ivory-100: #faf6ec;
+  --color-ivory-200: #f3ecdb;
+  --color-ivory-300: #e8dfc7;
+
+  --color-sage-50: #f1f5ee;
+  --color-sage-100: #e3eadc;
+  --color-sage-200: #c9d6c0;
+  --color-sage-300: #a7bc9f;
+  --color-sage-400: #86a07f;
+  --color-sage-500: #688566;
+  --color-sage-600: #526c53;
+  --color-sage-700: #425644;
+  --color-sage-800: #344537;
+  --color-sage-900: #26332a;
+
+  --color-wine-50: #faf0f1;
+  --color-wine-100: #f3dde0;
+  --color-wine-200: #e6bfc6;
+  --color-wine-300: #d49ca8;
+  --color-wine-400: #b96d7e;
+  --color-wine-500: #98445a;
+  --color-wine-600: #7c3047;
+  --color-wine-700: #682639;
+  --color-wine-800: #531f2e;
+  --color-wine-900: #3f1822;
+  --color-wine-950: #2a0f17;
+
+  --color-rose-50: #fbf2f3;
+  --color-rose-100: #f6e4e6;
+  --color-rose-200: #efcdd2;
+  --color-rose-300: #e4b0b8;
+  --color-rose-400: #d38f9b;
+  --color-rose-500: #bb7180;
+  --color-rose-600: #9d5766;
+  --color-rose-700: #7f4553;
+  --color-rose-800: #653643;
+  --color-rose-900: #4c2833;
+
+  /* The Day 1-5 components were written with slate / sky / violet.
+     Remapping those scales here recolours every existing panel at once:
+     slate -> warm sage-grey, sky -> burgundy (primary actions), violet -> dusty pink (tutor). */
+  --color-slate-50: #f7f5ee;
+  --color-slate-100: #efece1;
+  --color-slate-200: #e2ded0;
+  --color-slate-300: #cfcab9;
+  --color-slate-400: #a09c8c;
+  --color-slate-500: #6d6e60;
+  --color-slate-600: #5a5f52;
+  --color-slate-700: #474c41;
+  --color-slate-800: #333a33;
+  --color-slate-900: #242b25;
+  --color-slate-950: #181d19;
+
+  --color-sky-50: #faf0f1;
+  --color-sky-100: #f3dde0;
+  --color-sky-200: #e6bfc6;
+  --color-sky-300: #d49ca8;
+  --color-sky-400: #b96d7e;
+  --color-sky-500: #98445a;
+  --color-sky-600: #7c3047;
+  --color-sky-700: #682639;
+  --color-sky-800: #531f2e;
+  --color-sky-900: #3f1822;
+  --color-sky-950: #2a0f17;
+
+  --color-violet-50: #fbf2f3;
+  --color-violet-100: #f6e4e6;
+  --color-violet-200: #efcdd2;
+  --color-violet-300: #e4b0b8;
+  --color-violet-400: #d38f9b;
+  --color-violet-500: #bb7180;
+  --color-violet-600: #9d5766;
+  --color-violet-700: #7f4553;
+  --color-violet-800: #653643;
+  --color-violet-900: #4c2833;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-young-serif), Georgia, "Times New Roman", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  /* Tailwind v4 defaults borders to currentColor; keep them soft and warm instead */
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--color-slate-200);
   }
+  html { color-scheme: light; scroll-behavior: smooth; }
+  body {
+    background: var(--color-ivory-100);
+    color: var(--color-slate-800);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--color-rose-200); color: var(--color-wine-900); }
+  :focus-visible { outline: 2px solid var(--color-wine-500); outline-offset: 2px; }
+  input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color: var(--color-wine-600); }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-sage-300) transparent; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .btn-primary, .btn-quiet {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    border-radius: 9999px; padding: 0.7rem 1.4rem; font-size: 0.95rem; font-weight: 600;
+    transition: background-color 150ms, color 150ms, border-color 150ms;
+  }
+  .btn-primary { background: var(--color-wine-600); color: var(--color-ivory-50); }
+  .btn-primary:hover:not(:disabled) { background: var(--color-wine-700); }
+  .btn-quiet { border: 1px solid var(--color-sage-400); color: var(--color-sage-800); background: transparent; }
+  .btn-quiet:hover:not(:disabled) { background: var(--color-sage-100); }
+  .btn-primary:disabled, .btn-quiet:disabled { opacity: 0.55; cursor: not-allowed; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
