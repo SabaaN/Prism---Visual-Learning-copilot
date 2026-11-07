@@ -88,7 +88,7 @@ export default function IntroPanel({ onUpload, onCamera, onExample, onGo, readin
       <section className="grid items-center gap-10 pt-2 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
         <div className="space-y-6">
           <h1 className="font-display text-4xl leading-[1.08] tracking-tight text-sage-900 sm:text-5xl xl:text-6xl">
-            Photograph a page. Learn it three ways.
+            Turn Concepts Into Clarity, Visualize Your Learning
           </h1>
           <p className="max-w-[52ch] text-lg leading-relaxed text-slate-700">
             Prism reads a diagram, a board or a page of notes from a photo. Then it lets you play with it, listen to it
