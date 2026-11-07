@@ -1,0 +1,12 @@
+{
+  "_about": "Ground truth for the eval. Add your own photos to eval/images/ and a row here for each. Use template 'unknown' for charts, notes and anything Prism should NOT simulate. 'values' are what a person reads off the image; leave out any value that is genuinely not shown and list it in 'missing' so Prism is checked for asking instead of inventing.",
+  "tolerance": 0.05,
+  "cases": [
+    {"file": "incline.png",    "template": "block_on_incline", "values": {"mass_kg": 5, "angle_deg": 30, "friction_mu": 0.2}, "missing": []},
+    {"file": "pendulum.png",   "template": "pendulum",         "values": {"mass_kg": 2, "length_m": 1.5, "start_angle_deg": 25}, "missing": []},
+    {"file": "projectile.png", "template": "projectile",       "values": {"speed_mps": 20, "angle_deg": 40, "height_m": 0}, "missing": []},
+    {"file": "spring.png",     "template": "spring_mass",      "values": {"mass_kg": 2, "spring_k": 80, "amplitude_m": 0.3}, "missing": []},
+    {"file": "atwood.png",     "template": "atwood",           "values": {"m1_kg": 3, "m2_kg": 1}, "missing": []},
+    {"file": "chart.png",      "template": "unknown",          "values": {}, "missing": []}
+  ]
+}

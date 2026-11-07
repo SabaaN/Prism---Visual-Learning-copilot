@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ImagePlus, LoaderCircle, RefreshCw } from "lucide-react";
+import { Camera, ImagePlus, LoaderCircle, RefreshCw } from "lucide-react";
+import ExampleGallery from "@/components/ExampleGallery";
 
 type Status = "idle" | "reading" | "ready" | "error";
 
-export default function UploadCard({ file, status, error, onPick, onDropFile }: {
+export default function UploadCard({ file, status, error, onPick, onDropFile, onCamera, onExample }: {
   file: File | null; status: Status; error: string; onPick: () => void; onDropFile: (f: File) => void;
+  onCamera: () => void; onExample: (f: File) => void;
 }) {
   const [url, setUrl] = useState<string | null>(null);
   const [over, setOver] = useState(false);
@@ -62,6 +64,20 @@ export default function UploadCard({ file, status, error, onPick, onDropFile }: 
             <span className="hidden sm:inline">Replace image</span>
             <span className="sr-only sm:hidden">Replace image</span>
           </button>
+          <button className="btn-quiet shrink-0 !px-3 !py-2 sm:hidden" onClick={onCamera} aria-label="Take a new photo">
+            <Camera className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {!file && (
+        <div className="space-y-4 pt-2">
+          <button type="button" onClick={onCamera} className="btn-primary w-full sm:hidden">
+            <Camera className="h-4 w-4" aria-hidden="true" /> Take a photo
+          </button>
+          <div className="space-y-2">
+            <h2 className="font-display text-xl text-sage-900">Or try an example</h2>
+            <ExampleGallery onExample={onExample} compact />
+          </div>
         </div>
       )}
       {error && <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-900">{error}</p>}

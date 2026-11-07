@@ -1,0 +1,88 @@
+{
+  "generated": "2026-11-07T14:04:00+00:00",
+  "provider": "groq",
+  "tolerance": 0.05,
+  "n": 6,
+  "metrics": [
+    {
+      "name": "Right diagram type",
+      "detail": "Did Prism pick the correct template, or correctly decline?",
+      "correct": 1,
+      "total": 6
+    },
+    {
+      "name": "Right numbers",
+      "detail": "Every value within tolerance of what is printed on the image",
+      "correct": 1,
+      "total": 5
+    },
+    {
+      "name": "Asks instead of inventing",
+      "detail": "Values absent from the image were flagged as missing",
+      "correct": 0,
+      "total": 0
+    }
+  ],
+  "rows": [
+    {
+      "file": "incline.png",
+      "expected": "block_on_incline",
+      "ok_read": true,
+      "got": "spring_mass",
+      "template_ok": false,
+      "wrong": [],
+      "values_ok": false,
+      "missing_ok": null
+    },
+    {
+      "file": "pendulum.png",
+      "expected": "pendulum",
+      "ok_read": true,
+      "got": "atwood",
+      "template_ok": false,
+      "wrong": [],
+      "values_ok": false,
+      "missing_ok": null
+    },
+    {
+      "file": "projectile.png",
+      "expected": "projectile",
+      "ok_read": true,
+      "got": "pendulum",
+      "template_ok": false,
+      "wrong": [],
+      "values_ok": false,
+      "missing_ok": null
+    },
+    {
+      "file": "spring.png",
+      "expected": "spring_mass",
+      "ok_read": true,
+      "got": "spring_mass",
+      "template_ok": true,
+      "wrong": [],
+      "values_ok": true,
+      "missing_ok": null
+    },
+    {
+      "file": "atwood.png",
+      "expected": "atwood",
+      "ok_read": true,
+      "got": "unknown",
+      "template_ok": false,
+      "wrong": [],
+      "values_ok": false,
+      "missing_ok": null
+    },
+    {
+      "file": "chart.png",
+      "expected": "unknown",
+      "ok_read": true,
+      "got": "block_on_incline",
+      "template_ok": false,
+      "wrong": [],
+      "values_ok": null,
+      "missing_ok": null
+    }
+  ]
+}

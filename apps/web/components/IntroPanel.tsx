@@ -1,9 +1,12 @@
 "use client";
-import { AudioLines, Calculator, ChevronRight, ImagePlus, LoaderCircle, MessageCircleQuestion, Orbit, Layers, Accessibility, ShieldCheck } from "lucide-react";
+import { AudioLines, Calculator, Camera, ChevronRight, ImagePlus, LoaderCircle, MessageCircleQuestion, Orbit, Layers, Accessibility, ShieldCheck } from "lucide-react";
 import type { Tab } from "@/lib/tabs";
+import ExampleGallery from "@/components/ExampleGallery";
 
 type Props = {
   onUpload: () => void;
+  onCamera: () => void;
+  onExample: (f: File) => void;
   onGo: (t: Tab) => void;
   reading: boolean;
   fileName: string | null;
@@ -12,7 +15,7 @@ type Props = {
 function PrismArt() {
   return (
     <svg viewBox="0 0 540 340" role="img" className="mx-auto w-full max-w-[34rem]"
-         aria-label="A photographed page enters a prism and splits into a simulation, an audio description and revision cards">
+      aria-label="A photographed page enters a prism and splits into a simulation, an audio description and revision cards">
       <title>One photo in, three ways to learn out</title>
       {/* the photographed page */}
       <rect x="18" y="104" width="112" height="142" rx="8" className="fill-ivory-50 stroke-slate-300" strokeWidth="1.5" />
@@ -44,26 +47,40 @@ function PrismArt() {
 }
 
 const WAYS: { id: Tab; title: string; body: string; icon: typeof Orbit; tone: string }[] = [
-  { id: "simulation", title: "Simulate", icon: Orbit, tone: "bg-sage-200 text-sage-800",
-    body: "Photograph a pendulum, a ramp, a launch, a spring or a pulley and watch it move. Drag the sliders, make a prediction, and see the result verified against the equation." },
-  { id: "study", title: "Revise", icon: Layers, tone: "bg-wine-100 text-wine-800",
-    body: "A board photo or page of notes becomes clear notes, flashcards and a short quiz. Cards you miss come back sooner." },
-  { id: "accessibility", title: "Listen", icon: Accessibility, tone: "bg-rose-100 text-rose-800",
-    body: "Diagrams, charts and equations are described layer by layer and read aloud, with every claim checked against the image." },
+  {
+    id: "simulation", title: "Simulate", icon: Orbit, tone: "bg-sage-200 text-sage-800",
+    body: "Photograph a pendulum, a ramp, a launch, a spring or a pulley and watch it move. Drag the sliders, make a prediction, and see the result verified against the equation."
+  },
+  {
+    id: "study", title: "Revise", icon: Layers, tone: "bg-wine-100 text-wine-800",
+    body: "A board photo or page of notes becomes clear notes, flashcards and a short quiz. Cards you miss come back sooner."
+  },
+  {
+    id: "accessibility", title: "Listen", icon: Accessibility, tone: "bg-rose-100 text-rose-800",
+    body: "Diagrams, charts and equations are described layer by layer and read aloud, with every claim checked against the image."
+  },
 ];
 
 const CHECKS = [
-  { icon: Calculator, title: "Physics is checked by maths",
-    body: "Each simulation is compared with the textbook equation, solved separately in SymPy. You only see Verified when the two agree." },
-  { icon: AudioLines, title: "Equations are read by rules",
-    body: "Spoken maths comes from fixed rules, not from a model's guess, so a formula is read the same way every time." },
-  { icon: ShieldCheck, title: "Descriptions are fact-checked",
-    body: "A second pass compares each description with the image and flags anything it cannot support, including numbers that are not in the picture." },
-  { icon: MessageCircleQuestion, title: "Missing values are never invented",
-    body: "If a mass or an angle is not in your diagram, Prism asks you for it instead of making one up." },
+  {
+    icon: Calculator, title: "Physics is checked by maths",
+    body: "Each simulation is compared with the textbook equation, solved separately in SymPy. You only see Verified when the two agree."
+  },
+  {
+    icon: AudioLines, title: "Equations are read by rules",
+    body: "Spoken maths comes from fixed rules, not from a model's guess, so a formula is read the same way every time."
+  },
+  {
+    icon: ShieldCheck, title: "Descriptions are fact-checked",
+    body: "A second pass compares each description with the image and flags anything it cannot support, including numbers that are not in the picture."
+  },
+  {
+    icon: MessageCircleQuestion, title: "Missing values are never invented",
+    body: "If a mass or an angle is not in your diagram, Prism asks you for it instead of making one up."
+  },
 ];
 
-export default function IntroPanel({ onUpload, onGo, reading, fileName }: Props) {
+export default function IntroPanel({ onUpload, onCamera, onExample, onGo, reading, fileName }: Props) {
   const toChecks = () => document.getElementById("checks")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
@@ -71,7 +88,7 @@ export default function IntroPanel({ onUpload, onGo, reading, fileName }: Props)
       <section className="grid items-center gap-10 pt-2 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
         <div className="space-y-6">
           <h1 className="font-display text-4xl leading-[1.08] tracking-tight text-sage-900 sm:text-5xl xl:text-6xl">
-            Turn Concepts Into Clarity, Visualize Your Learning
+            Photograph a page. Learn it three ways.
           </h1>
           <p className="max-w-[52ch] text-lg leading-relaxed text-slate-700">
             Prism reads a diagram, a board or a page of notes from a photo. Then it lets you play with it, listen to it
@@ -81,6 +98,9 @@ export default function IntroPanel({ onUpload, onGo, reading, fileName }: Props)
             <button className="btn-primary w-full sm:w-auto" onClick={onUpload} disabled={reading}>
               {reading ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ImagePlus className="h-4 w-4" aria-hidden="true" />}
               {reading ? "Reading your image…" : "Upload an image"}
+            </button>
+            <button className="btn-quiet w-full sm:hidden" onClick={onCamera} disabled={reading}>
+              <Camera className="h-4 w-4" aria-hidden="true" /> Take a photo
             </button>
             <button className="btn-quiet w-full sm:w-auto" onClick={toChecks}>How Prism checks its work</button>
           </div>
@@ -100,7 +120,7 @@ export default function IntroPanel({ onUpload, onGo, reading, fileName }: Props)
           {WAYS.map(({ id, title, body, icon: Icon, tone }) => (
             <li key={id}>
               <button onClick={() => onGo(id)}
-                      className="group flex w-full items-center gap-4 rounded-2xl border bg-ivory-50/70 p-4 text-left transition-colors hover:border-sage-400 hover:bg-ivory-50 sm:gap-6 sm:p-5">
+                className="group flex w-full items-center gap-4 rounded-2xl border bg-ivory-50/70 p-4 text-left transition-colors hover:border-sage-400 hover:bg-ivory-50 sm:gap-6 sm:p-5">
                 <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${tone}`}>
                   <Icon className="h-6 w-6" aria-hidden="true" />
                 </span>
@@ -138,6 +158,16 @@ export default function IntroPanel({ onUpload, onGo, reading, fileName }: Props)
           fact-checked description and a study pack.
         </p>
       </section>
+
+      <section aria-labelledby="try" className="space-y-6">
+        <div className="max-w-xl space-y-2">
+          <h2 id="try" className="font-display text-3xl text-sage-900">No photo handy? Try an example</h2>
+          <p className="leading-relaxed text-slate-700">Pick one and Prism reads it exactly as it would read yours.</p>
+        </div>
+        <ExampleGallery onExample={onExample} disabled={reading} />
+      </section>
+
+
     </div>
   );
 }

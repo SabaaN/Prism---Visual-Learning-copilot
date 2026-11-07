@@ -17,6 +17,8 @@ import IntroPanel from "@/components/IntroPanel";
 import ChatPanel from "@/components/ChatPanel";
 import ProgressPanel from "@/components/ProgressPanel";
 import UploadCard from "@/components/UploadCard";
+import AccuracyPanel from "@/components/AccuracyPanel";
+import { prepareImage } from "@/lib/image";
 import { TEMPLATES, Params } from "@/lib/templates";
 import { InclineParams, PendulumParams, ProjectileParams } from "@/lib/physics";
 import type { AtwoodParams, SpringParams } from "@/lib/physics2";
@@ -72,6 +74,7 @@ export default function Home() {
   const [weak, setWeak] = useState<string[]>([]);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const tabRef = useRef(tab);
   tabRef.current = tab;
 
@@ -82,9 +85,10 @@ export default function Home() {
   const tpl = sim ? TEMPLATES[sim.template] : undefined;
   const missing = sim?.missing ?? [];
 
-  async function onFile(f: File) {
-    const problem = validate(f);
+  async function onFile(raw: File) {
+    const problem = validate(raw);
     if (problem) { setError(problem); return; }
+    const f = await prepareImage(raw);   // shrink big phone photos before upload
 
     setFile(f); setUploadId((n) => n + 1);
     setStatus("reading"); setError("");
@@ -137,6 +141,7 @@ export default function Home() {
   }, [params, confirmed, bug, tpl, sim]);
 
   const pick = () => inputRef.current?.click();
+  const camera = () => cameraRef.current?.click();
   const heading = HEADINGS[tab];
   const inWorkspace = tab === "simulation" || tab === "study" || tab === "accessibility";
 
@@ -147,11 +152,16 @@ export default function Home() {
              aria-label="Upload an image"
              onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
 
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1}
+             aria-label="Take a photo"
+             onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
+
       <Shell tab={tab} onTab={setTab} suggested={suggested} weak={weak}>
         {tab === "intro" && (
-          <IntroPanel onUpload={pick} onGo={setTab} reading={status === "reading"} fileName={file?.name ?? null} />
+          <IntroPanel onUpload={pick} onCamera={camera} onExample={onFile} onGo={setTab} reading={status === "reading"} fileName={file?.name ?? null} />
         )}
         {tab === "chat" && <ChatPanel file={file} />}
+        {tab === "accuracy" && <AccuracyPanel />}
         {tab === "progress" && (
           <div className="mx-auto w-full max-w-4xl space-y-6 rounded-3xl border border-slate-200/70 bg-ivory-50/70 p-5 sm:p-8">
             <div className="space-y-2">
@@ -171,7 +181,7 @@ export default function Home() {
             </div>
           )}
 
-          <UploadCard file={file} status={status} error={error} onPick={pick} onDropFile={onFile} />
+          <UploadCard file={file} status={status} error={error} onPick={pick} onDropFile={onFile} onCamera={camera} onExample={onFile} />
 
           {/* ---------------- Simulation ---------------- */}
           {tab === "simulation" && file && (
@@ -183,7 +193,7 @@ export default function Home() {
                   <p className="text-sm text-slate-600">
                     Confidence reported by the model: {(data.scene.confidence * 100).toFixed(0)}% · {data.provider}{data.cached ? " (cached)" : ""}
                   </p>
-                  {/* <TracePanel trace={data.trace} /> */}
+                  <TracePanel trace={data.trace} />
                 </section>
               )}
 
@@ -197,8 +207,8 @@ export default function Home() {
 
               {data && !tpl && (
                 <p className="rounded-2xl bg-sage-100/80 p-5 leading-relaxed text-sage-900">
-                  Prism can&apos;t simulate this type of diagram yet. It works for a block on an incline, a pendulum and a
-                  projectile.{" "}
+                  Prism can&apos;t simulate this type of diagram yet. It works for a block on an incline, a pendulum, a
+                  projectile, a spring and mass, and an Atwood machine.{" "}
                   {suggested && suggested !== "simulation" && (
                     <>Try the <button className="font-semibold underline"
                       onClick={() => setTab(suggested)}>{suggested === "study" ? "Study pack" : "Accessibility"}</button> view instead.</>
