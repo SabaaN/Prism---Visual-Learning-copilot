@@ -132,7 +132,7 @@ export default function AccessiblePanel({ file, api }: { file: File | null; api:
           </div>
 
           <p className="text-xs opacity-70">{data.provider}{data.cached ? " (cached)" : ""}</p>
-          <TracePanel trace={data.trace} />
+          {/* <TracePanel trace={data.trace} /> */}
         </>
       )}
     </section>

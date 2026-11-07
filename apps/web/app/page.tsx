@@ -193,7 +193,7 @@ export default function Home() {
                   <p className="text-sm text-slate-600">
                     Confidence reported by the model: {(data.scene.confidence * 100).toFixed(0)}% · {data.provider}{data.cached ? " (cached)" : ""}
                   </p>
-                  <TracePanel trace={data.trace} />
+                  {/* <TracePanel trace={data.trace} /> */}
                 </section>
               )}
 

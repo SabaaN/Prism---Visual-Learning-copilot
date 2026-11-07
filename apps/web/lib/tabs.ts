@@ -9,5 +9,5 @@ export const TABS: { id: Tab; label: string; hint: string; icon: LucideIcon; soo
   { id: "accessibility", label: "Accessibility", hint: "Listen and read", icon: Accessibility },
   { id: "progress", label: "Progress", hint: "What you know, what's next", icon: Sprout },
   { id: "chat", label: "Chatbot", hint: "Study questions", icon: MessageCircle },
-  { id: "accuracy", label: "Accuracy", hint: "How well Prism reads images", icon: BadgeCheck },
+  // { id: "accuracy", label: "Accuracy", hint: "How well Prism reads images", icon: BadgeCheck },
 ];

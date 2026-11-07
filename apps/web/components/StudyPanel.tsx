@@ -155,7 +155,7 @@ export default function StudyPanel({ file, onMemoryChange }: { file: File | null
           )}
 
           <p className="text-xs text-slate-500">{pack.provider}{pack.cached ? " (cached)" : ""}</p>
-          <TracePanel trace={pack.trace} />
+          {/* <TracePanel trace={pack.trace} /> */}
         </>
       )}
 
